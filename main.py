@@ -1,33 +1,46 @@
-"""One line naming the song kept on repeat the longest.
+"""Emit the single-line answer for the song-on-repeat prompt.
 
-The detail is the kind only a repeat listener carries: Beyoncé's
-wordless hum buried under the last chorus of 'Pink + White',
-audible mainly on headphones at 2 a.m. Three years of that
-small, faint second voice is why the loop never broke — it
-feels like someone else is awake too.
+The finished sentence is assembled from small named fragments so the
+wording stays easy to audit piece by piece before it is written out.
 """
 
-import os
+from pathlib import Path
 
-LINE = (
-    "Frank Ocean's 'Pink + White' — three years of 2 a.m. headphones, looping the last chorus to catch Beyoncé "
-    'humming underneath it, so faint it feels like someone else is awake too.'
-)
+# Opening beat: whose record, and which track keeps coming back.
+ARTIST_AND_TRACK = "Frank Ocean's 'Pink + White'"
+
+# Middle beat: how long this habit has lasted and when it happens.
+LATE_NIGHT_HABIT = "three years of 2 a.m. headphones"
+
+# Turning point: the tiny detail the narrator keeps rewinding to hear.
+HIDDEN_DETAIL = "looping the last chorus to catch Beyoncé humming underneath it"
+
+# Closing feeling: why that faint hum matters more than the song itself.
+QUIET_COMPANIONSHIP = "so faint it feels like someone else is awake too"
+
+
+def compose_answer() -> str:
+    """Join the fragments with the punctuation the sentence needs."""
+    opening = f"{ARTIST_AND_TRACK} — {LATE_NIGHT_HABIT}, "
+    closing = f"{HIDDEN_DETAIL}, {QUIET_COMPANIONSHIP}."
+    return opening + closing
+
+
+def guard_answer(candidate: str) -> None:
+    """Refuse anything that is not exactly one short, non-empty line."""
+    assert candidate.strip(), "answer must not be blank"
+    assert "\n" not in candidate, "answer must stay on a single line"
+    assert len(candidate) <= 200, "answer must fit within 200 characters"
 
 
 def main() -> None:
-    line = LINE.strip()
-    # Gate counts every character in the file, line end included,
-    # so keep the line itself one short of the 200 cap.
-    assert 1 <= len(line) <= 199, len(line)
-    assert "\n" not in line
-    try:
-        os.makedirs("/output", exist_ok=True)
-        path = "/output/entry.txt"
-    except OSError:
-        path = "entry.txt"
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write(line + "\n")
+    answer = compose_answer()
+    guard_answer(answer)
+    destination = Path("/output/entry.txt")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(answer + "\n", encoding="utf-8")
+    print(answer)
+    print(f"characters: {len(answer)}")
 
 
 if __name__ == "__main__":
